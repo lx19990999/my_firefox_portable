@@ -2312,6 +2312,11 @@ pref("browser.nova.enabled", false);
 pref("browser.nova.enabled", true, locked);
 #endif
 
+// The official updater cannot update a portable build, so it is turned off.
+#ifdef MOZ_PORTABLE_BUILD
+pref("app.update.enabled", false);
+#endif
+
 // Disable singleProfile messaging mitigation (Bug 1963213) for multiProfile feature users
 pref("messaging-system.profile.singleProfileMessaging.disable", true);
 
