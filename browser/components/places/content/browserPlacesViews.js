@@ -187,6 +187,18 @@ class PlacesViewBase {
   }
 
   get insertionPoint() {
+    return this._getInsertionPoint(false);
+  }
+
+  /**
+   * The insertion point for a bookmark added from the context menu: inside the
+   * selected folder, or at the end of the folder containing the selected item.
+   */
+  get newBookmarkInsertionPoint() {
+    return this._getInsertionPoint(true);
+  }
+
+  _getInsertionPoint(aForNewBookmark) {
     // There is no insertion point for history queries, so bail out now and
     // save a lot of work when updating commands.
     let resultNode = this._resultNode;
@@ -217,10 +229,19 @@ class PlacesViewBase {
         // the insertion point is inside the folder, at the end.
         container = selectedNode;
         orientation = Ci.nsITreeView.DROP_ON;
+      } else if (
+        aForNewBookmark &&
+        PlacesUtils.nodeIsFolderOrShortcut(selectedNode)
+      ) {
+        container = selectedNode;
+        orientation = Ci.nsITreeView.DROP_ON;
       } else {
-        // In all other cases the insertion point is before that node.
+        // In all other cases the insertion point is before that node, unless
+        // a new bookmark is added, which goes to the end of the container.
         container = selectedNode.parent;
-        index = container.getChildIndex(selectedNode);
+        if (!aForNewBookmark) {
+          index = container.getChildIndex(selectedNode);
+        }
         if (PlacesUtils.nodeIsTagQuery(container)) {
           tagName = PlacesUtils.asQuery(container).query.tags[0];
         }

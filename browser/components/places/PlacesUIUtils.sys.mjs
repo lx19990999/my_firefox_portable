@@ -453,6 +453,32 @@ export var PlacesUIUtils = {
   },
 
   /**
+   * Returns the default bookmark details for the page loaded in the selected
+   * tab of a browser window.
+   *
+   * @param {Window} win
+   *   The window to read the selected tab from.
+   * @returns {{uri: nsIURI, title?: string}|null}
+   *   The details to prefill the bookmark dialog with, or null if there is no
+   *   page worth bookmarking.
+   */
+  getSelectedTabBookmarkInfo(win) {
+    let browser = win?.gBrowser?.selectedBrowser;
+    if (!browser || browser.currentURI.spec == "about:blank") {
+      return null;
+    }
+
+    let info = { uri: Services.io.createExposableURI(browser.currentURI) };
+    let isErrorPage = /^about:(neterror|certerror|blocked)/.test(
+      browser.documentURI?.spec
+    );
+    if (!isErrorPage) {
+      info.title = browser.contentTitle || info.uri.spec;
+    }
+    return info;
+  },
+
+  /**
    * Returns the closet ancestor places view for the given DOM node
    *
    * @param {DOMNode} aNode

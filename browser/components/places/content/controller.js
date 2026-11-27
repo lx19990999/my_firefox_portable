@@ -747,18 +747,29 @@ PlacesController.prototype = {
    *        the type of the new item (bookmark/folder)
    */
   async newItem(aType) {
-    let ip = this._view.insertionPoint;
+    let ip =
+      aType == "bookmark" && "newBookmarkInsertionPoint" in this._view
+        ? this._view.newBookmarkInsertionPoint
+        : this._view.insertionPoint;
     if (!ip) {
       throw Components.Exception("", Cr.NS_ERROR_NOT_AVAILABLE);
     }
 
+    let dialogInfo = {
+      action: "add",
+      type: aType,
+      defaultInsertionPoint: ip,
+      hiddenRows: ["folderPicker"],
+    };
+    if (aType == "bookmark") {
+      Object.assign(
+        dialogInfo,
+        PlacesUIUtils.getSelectedTabBookmarkInfo(window.top)
+      );
+    }
+
     let bookmarkGuid = await PlacesUIUtils.showBookmarkDialog(
-      {
-        action: "add",
-        type: aType,
-        defaultInsertionPoint: ip,
-        hiddenRows: ["folderPicker"],
-      },
+      dialogInfo,
       window.top
     );
     if (bookmarkGuid) {
