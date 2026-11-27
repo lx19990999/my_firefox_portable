@@ -4031,7 +4031,7 @@ pref("browser.tabs.groups.hoverPreview.enabled", false);
 pref("browser.tabs.hoverPreview.enabled", false);
 pref("browser.tabs.hoverPreview.showThumbnails", false);
 pref("browser.tabs.warnOnOpen", false);
-pref("browser.tabs.loadBookmarksInTabs", true);
+pref("browser.tabs.loadUILinkInTab", true);
 pref("browser.tabs.splitview.hasUsed", true);
 pref("browser.toolbars.bookmarks.visibility", "always");
 pref("browser.bookmarks.showMobileBookmarks", true);
@@ -4040,7 +4040,6 @@ pref("browser.startup.page", 3);
 pref("browser.startup.homepage", "https://www.google.com/ncr");
 pref("browser.newtabpage.enabled", false);
 pref("browser.newtabpage.activity-stream.showSearch", false);
-pref("browser.newtabpage.activity-stream.section.highlights.includePocket", false);
 pref("browser.newtabpage.pinned", "[{\"url\":\"https://baidu.com\",\"label\":\"@百度\",\"searchTopSite\":true},{\"url\":\"https://google.com\",\"label\":\"@google\",\"searchTopSite\":true}]");
 pref("sidebar.visibility", "hide-sidebar");
 pref("ui.key.menuAccessKey", 0);
@@ -4087,7 +4086,6 @@ pref("dom.forms.autocomplete.formautofill", true);
 
 // Network
 pref("network.dns.disablePrefetch", true);
-pref("network.predictor.enabled", false);
 pref("network.prefetch-next", false);
 pref("network.http.speculative-parallel-limit", 0);
 pref("network.http.referer.disallowCrossSiteRelaxingDefault.top_navigation", true);
