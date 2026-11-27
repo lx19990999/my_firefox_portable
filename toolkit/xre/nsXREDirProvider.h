@@ -68,6 +68,10 @@ class nsXREDirProvider final : public nsIDirectoryServiceProvider2,
 
   static nsresult GetUserDataDirectory(nsIFile** aFile, bool aLocal);
 
+  // In portable mode, export MOZ_APP_DATA / MOZ_LOCAL_APP_DATA so that the
+  // crash helper and child processes also use the portable data directory.
+  static void SetupPortableEnvironment();
+
 #if defined(MOZ_WIDGET_GTK)
   static nsresult GetLegacyOrXDGEnvValue(const char* aHomeDir,
                                          const char* aEnvName,

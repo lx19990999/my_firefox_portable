@@ -58,6 +58,9 @@
     rel="stylesheet"
     href="chrome://global/content/resistfingerprinting/letterboxing.css"
   />
+#ifdef MOZ_PORTABLE_BUILD
+  <link rel="stylesheet" href="chrome://browser/content/portable.css" />
+#endif
 
   <link rel="localization" href="branding/brand.ftl"/>
   <link rel="localization" href="browser/allTabsMenu.ftl"/>

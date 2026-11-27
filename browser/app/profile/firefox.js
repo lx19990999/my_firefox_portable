@@ -1491,6 +1491,12 @@ pref("browser.xul.error_pages.show_safe_browsing_details_on_load", false);
 // Deployments that do not want the artwork on error pages can turn this off
 pref("browser.netError.illustration.enabled", true);
 
+// Retry a failed top-level load of a temporary network error (timeout, reset,
+// DNS failure, ...) automatically, delayMs milliseconds after the error page
+// is shown, until the page loads.
+pref("browser.netError.autoRetry.enabled", true);
+pref("browser.netError.autoRetry.delayMs", 500);
+
 // Enable the one-click search call-to-action on the online dnsNotFound error
 // page. On in Nightly, off elsewhere until a Nimbus rollout (bug 2055718).
 #ifdef NIGHTLY_BUILD
@@ -2300,7 +2306,11 @@ pref("browser.aboutwelcome.experimentsGate.minDisplayMs", 3000);
 pref("browser.aboutwelcome.experimentsGate.maxDisplayMs", 8000);
 
 // Global Nova redesign enabled pref
+#ifdef MOZ_PORTABLE_BUILD
+pref("browser.nova.enabled", false);
+#else
 pref("browser.nova.enabled", true, locked);
+#endif
 
 // Disable singleProfile messaging mitigation (Bug 1963213) for multiProfile feature users
 pref("messaging-system.profile.singleProfileMessaging.disable", true);
@@ -4001,4 +4011,104 @@ pref("distribution.mozillaonline.ignore", true);
 
 #ifdef XP_MACOSX
   pref("browser.macAppMenu.setAsDefaultShown", false);
+#endif
+
+// Default settings of the portable build (--enable-portable-build). They are
+// defined last so that they override the values above. Settings that only make
+// sense for one account, one extension or one proxy are not included.
+#ifdef MOZ_PORTABLE_BUILD
+// Tabs and UI
+pref("browser.tabs.groups.enabled", false);
+pref("browser.tabs.groups.smart.enabled", false);
+pref("browser.tabs.groups.smart.userEnabled", false);
+pref("browser.tabs.groups.smart.searchTopicEnabled", false);
+pref("browser.tabs.groups.hoverPreview.enabled", false);
+pref("browser.tabs.hoverPreview.enabled", false);
+pref("browser.tabs.hoverPreview.showThumbnails", false);
+pref("browser.tabs.warnOnOpen", false);
+pref("browser.tabs.loadBookmarksInTabs", true);
+pref("browser.tabs.splitview.hasUsed", true);
+pref("browser.toolbars.bookmarks.visibility", "always");
+pref("browser.bookmarks.showMobileBookmarks", true);
+pref("browser.bookmarks.restore_default_bookmarks", false);
+pref("browser.startup.page", 3);
+pref("browser.startup.homepage", "https://www.google.com/ncr");
+pref("browser.newtabpage.enabled", false);
+pref("browser.newtabpage.activity-stream.showSearch", false);
+pref("browser.newtabpage.activity-stream.section.highlights.includePocket", false);
+pref("browser.newtabpage.pinned", "[{\"url\":\"https://baidu.com\",\"label\":\"@百度\",\"searchTopSite\":true},{\"url\":\"https://google.com\",\"label\":\"@google\",\"searchTopSite\":true}]");
+pref("sidebar.visibility", "hide-sidebar");
+pref("ui.key.menuAccessKey", 0);
+pref("ui.key.menuAccessKeyFocuses", false);
+pref("accessibility.typeaheadfind.flashBar", 0);
+pref("layout.spellcheckDefault", 0);
+
+// Address bar
+pref("browser.urlbar.suggest.bookmark", false);
+pref("browser.urlbar.suggest.engines", false);
+pref("browser.urlbar.suggest.history", false);
+pref("browser.urlbar.suggest.openpage", false);
+pref("browser.urlbar.suggest.topsites", false);
+pref("browser.urlbar.showSearchSuggestionsFirst", false);
+pref("browser.urlbar.placeholderName", "Google");
+
+// Privacy and security
+pref("browser.contentblocking.category", "strict");
+pref("privacy.trackingprotection.enabled", true);
+pref("privacy.trackingprotection.socialtracking.enabled", true);
+pref("privacy.trackingprotection.emailtracking.enabled", true);
+pref("privacy.trackingprotection.allow_list.baseline.enabled", false);
+pref("privacy.trackingprotection.allow_list.convenience.enabled", false);
+pref("privacy.trackingprotection.consentmanager.skip.pbmode.enabled", false);
+pref("privacy.annotate_channels.strict_list.enabled", true);
+pref("privacy.fingerprintingProtection", true);
+pref("privacy.donottrackheader.enabled", true);
+pref("privacy.query_stripping.enabled", true);
+pref("privacy.query_stripping.enabled.pbmode", true);
+pref("privacy.bounceTrackingProtection.mode", 1);
+pref("dom.security.https_only_mode_ever_enabled", true);
+pref("browser.safebrowsing.malware.enabled", false);
+pref("browser.safebrowsing.phishing.enabled", false);
+pref("browser.safebrowsing.downloads.enabled", false);
+pref("browser.safebrowsing.downloads.remote.block_potentially_unwanted", false);
+pref("datareporting.healthreport.uploadEnabled", false);
+pref("datareporting.usage.uploadEnabled", false);
+pref("privacy.clearOnShutdown_v2.formdata", true);
+pref("privacy.clearOnShutdown_v2.cache", false);
+pref("privacy.clearOnShutdown_v2.cookiesAndStorage", false);
+pref("dom.webnotifications.enabled", false);
+pref("media.peerconnection.enabled", false);
+pref("dom.forms.autocomplete.formautofill", true);
+
+// Network
+pref("network.dns.disablePrefetch", true);
+pref("network.predictor.enabled", false);
+pref("network.prefetch-next", false);
+pref("network.http.speculative-parallel-limit", 0);
+pref("network.http.referer.disallowCrossSiteRelaxingDefault.top_navigation", true);
+pref("network.proxy.socks_remote_dns", true);
+
+// Media and language
+pref("media.videocontrols.picture-in-picture.video-toggle.enabled", false);
+pref("media.eme.enabled", true);
+pref("intl.accept_languages", "en-us,en,zh-cn");
+
+// Extensions and developer tools
+// Allows unsigned extensions: a security risk, kept because it was requested.
+pref("xpinstall.signatures.required", false);
+pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+pref("devtools.responsive.userAgent", "Mozilla/5.0 (iPad; CPU OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1");
+pref("devtools.responsive.touchSimulation.enabled", true);
+pref("devtools.responsive.viewport.width", 834);
+pref("devtools.responsive.viewport.height", 1210);
+pref("devtools.responsive.viewport.pixelRatio", 2);
+pref("devtools.netmonitor.filters", "[\"xhr\"]");
+pref("devtools.netmonitor.ui.default-raw-response", true);
+
+// Sync
+pref("services.sync.syncInterval", 3600000);
+pref("services.sync.declinedEngines", "creditcards");
+
+// Default toolbar layout: back, forward, reload, home, then the URL bar.
+pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[\"_394d28af-d44e-4882-b051-bed7b7d79d7d_-browser-action\",\"_036a55b4-5e72-4d05-a06c-cba2dfcc134a_-browser-action\",\"_ublacklist-browser-action\"],\"nav-bar\":[\"back-button\",\"forward-button\",\"stop-reload-button\",\"vertical-spacer\",\"home-button\",\"urlbar-container\",\"downloads-button\",\"unified-extensions-button\",\"ublock0_raymondhill_net-browser-action\",\"_8419486a-54e9-11e8-9401-ac9e17909436_-browser-action\",\"openmultipleurls_ustat_de-browser-action\",\"jid0-bnmfwww2w2w4e4edvcddbnmhdvg_jetpack-browser-action\",\"suziwen1_gmail_com-browser-action\",\"xifangczy_gmail_com-browser-action\",\"firefoxbeta_tampermonkey_net-browser-action\",\"reset-pbm-toolbar-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[\"firefox-view-button\",\"tabbrowser-tabs\",\"new-tab-button\",\"alltabs-button\"],\"vertical-tabs\":[],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"developer-button\",\"screenshot-button\",\"reset-pbm-toolbar-button\",\"profiler-button\",\"ai-window-toggle\",\"smartwindow-group-tabs-button\",\"ublock0_raymondhill_net-browser-action\",\"_8419486a-54e9-11e8-9401-ac9e17909436_-browser-action\",\"openmultipleurls_ustat_de-browser-action\",\"jid0-bnmfwww2w2w4e4edvcddbnmhdvg_jetpack-browser-action\",\"suziwen1_gmail_com-browser-action\",\"xifangczy_gmail_com-browser-action\",\"firefoxbeta_tampermonkey_net-browser-action\",\"_394d28af-d44e-4882-b051-bed7b7d79d7d_-browser-action\",\"_036a55b4-5e72-4d05-a06c-cba2dfcc134a_-browser-action\",\"_ublacklist-browser-action\"],\"dirtyAreaCache\":[\"nav-bar\",\"vertical-tabs\",\"PersonalToolbar\",\"toolbar-menubar\",\"TabsToolbar\",\"unified-extensions-area\"],\"currentVersion\":28,\"newElementCount\":0}");
 #endif

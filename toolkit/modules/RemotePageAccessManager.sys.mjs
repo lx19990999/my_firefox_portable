@@ -147,6 +147,7 @@ export let RemotePageAccessManager = {
         "browser.ipProtection.enabled",
         "browser.netError.searchCTA.enabled",
         "browser.netError.illustration.enabled",
+        "browser.netError.autoRetry.enabled",
       ],
       RPMGetHostForDisplay: ["*"],
       RPMGetInnermostAsciiHost: ["*"],
@@ -165,7 +166,11 @@ export let RemotePageAccessManager = {
         "IPP:IsVPNError",
         "SearchCTA:GetInfo",
       ],
-      RPMGetIntPref: ["network.trr.mode", "security.dialog_enable_delay"],
+      RPMGetIntPref: [
+        "network.trr.mode",
+        "security.dialog_enable_delay",
+        "browser.netError.autoRetry.delayMs",
+      ],
     },
     "about:newtab": {
       RPMSendAsyncMessage: ["ActivityStream:ContentToMain"],

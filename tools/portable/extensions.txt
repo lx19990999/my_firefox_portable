@@ -1,0 +1,10 @@
+@ublacklist
+firefoxbeta@tampermonkey.net manual
+jid0-bnmfwWw2w2w4e4edvcdDbnMhdVg@jetpack
+openmultipleurls@ustat.de
+suziwen1@gmail.com
+uBlock0@raymondhill.net
+xifangczy@gmail.com
+{036a55b4-5e72-4d05-a06c-cba2dfcc134a}
+{394d28af-d44e-4882-b051-bed7b7d79d7d}
+{8419486a-54e9-11e8-9401-ac9e17909436}

@@ -4900,6 +4900,9 @@ int XREMain::XRE_mainInit(bool* aExitFlag) {
   rv = mDirProvider.Initialize(mAppData->directory, mAppData->xreDirectory);
   if (NS_FAILED(rv)) return 1;
 
+  // Portable builds: must run before the crash helper is launched below.
+  nsXREDirProvider::SetupPortableEnvironment();
+
   if (EnvHasValue("MOZ_CRASHREPORTER")) {
     mAppData->flags |= NS_XRE_ENABLE_CRASH_REPORTER;
   }

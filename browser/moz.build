@@ -48,6 +48,10 @@ if CONFIG["MOZ_UPDATE_AGENT"]:
 if CONFIG["MOZ_ARTIFACT_BUILDS"]:
     DEFINES["MOZ_ARTIFACT_BUILDS"] = True
 
+# Enables the portable-build defaults at the end of app/profile/firefox.js.
+if CONFIG["MOZ_PORTABLE_BUILD"]:
+    DEFINES["MOZ_PORTABLE_BUILD"] = True
+
 # These files are specified in this moz.build to pick up DIST_SUBDIR as set in
 # this directory, which is un-set in browser/app.
 JS_PREFERENCE_PP_FILES += [

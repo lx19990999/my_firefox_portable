@@ -64,6 +64,9 @@
 
 [xpcom]
 @RESPATH@/dependentlibs.list
+#ifdef MOZ_PORTABLE_BUILD
+@RESPATH@/my_firefox_portable
+#endif
 #ifdef MOZ_SHARED_MOZGLUE
 @BINPATH@/@DLL_PREFIX@mozglue@DLL_SUFFIX@
 #endif
@@ -470,6 +473,6 @@ bin/libfreebl_64int_3.so
 @BINPATH@/desktop-launcher/desktop-launcher@BIN_SUFFIX@
 #endif
 
-#if defined(BUILT_BY_MOZILLA)
+#if defined(BUILT_BY_MOZILLA) || defined(MOZ_PORTABLE_BUILD)
 @RESPATH@/distribution/*
 #endif

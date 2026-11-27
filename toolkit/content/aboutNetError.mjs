@@ -1317,8 +1317,39 @@ function maybeShowSSLKeyLoggingWarning() {
   }
 }
 
+// Errors caused by a temporary network problem, for which retrying the load may
+// succeed. netOffline is left out: it can also mean the user chose to work
+// offline, and retrying would switch that choice off.
+const AUTO_RETRY_ERROR_CODES = new Set([
+  "connectionFailure",
+  "dnsNotFound",
+  "netInterrupt",
+  "netReset",
+  "netTimeout",
+]);
+
+// Reload the failed page after browser.netError.autoRetry.delayMs milliseconds.
+// A failed retry shows a new error page, which schedules the next retry, so
+// this repeats until the page loads.
+function scheduleAutoRetry() {
+  // Only the top-level page: the parent reloads the whole tab, so an error in a
+  // subframe must not trigger a retry.
+  if (
+    window !== window.top ||
+    gIsCertError ||
+    isCaptive() ||
+    !AUTO_RETRY_ERROR_CODES.has(gErrorCode) ||
+    !RPMGetBoolPref("browser.netError.autoRetry.enabled", true)
+  ) {
+    return;
+  }
+  const delayMs = RPMGetIntPref("browser.netError.autoRetry.delayMs", 500);
+  setTimeout(() => RPMSendAsyncMessage("Browser:EnableOnlineMode"), delayMs);
+}
+
 async function main() {
   await ensureCertErrorCode();
+  scheduleAutoRetry();
   if (!NetErrorCard.isSupported()) {
     // Initialize the error registry for legacy path
     initializeRegistry();

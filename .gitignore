@@ -435,3 +435,5 @@ CLAUDE.local.md
 
 # MFBT test result logs
 mfbt/zmij/test/output
+/browser/app/distribution/extensions/
+/browser/app/distribution/portable-extensions.mozbuild

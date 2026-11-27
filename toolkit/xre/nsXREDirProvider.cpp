@@ -21,6 +21,8 @@
 #include "nsIToolkitProfileService.h"
 #include "nsIXULRuntime.h"
 #include "commonupdatedir.h"
+#include "nsID.h"
+#include "prio.h"
 
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsDirectoryServiceDefs.h"
@@ -856,10 +858,66 @@ static nsresult HashInstallPath(nsAString& aInstallPath, nsAString& aPathHash) {
   return NS_OK;
 }
 
+static bool GetPortableDataDir(bool aLocal, nsIFile** aResult);
+
+// A portable install moves with its directory, so its identity is a random ID
+// stored in the portable profile directory rather than the install path.
+static bool GetPortableInstallId(nsACString& aId) {
+  nsCOMPtr<nsIFile> dir;
+  if (!GetPortableDataDir(false, getter_AddRefs(dir))) {
+    return false;
+  }
+  nsCOMPtr<nsIFile> file;
+  if (NS_FAILED(dir->Clone(getter_AddRefs(file))) ||
+      NS_FAILED(file->AppendNative("install-id"_ns))) {
+    return false;
+  }
+
+  nsAutoCString path;
+  if (NS_FAILED(file->GetNativePath(path))) {
+    return false;
+  }
+
+  char buffer[NSID_LENGTH];
+  if (PRFileDesc* fd = PR_Open(path.get(), PR_RDONLY, 0)) {
+    int32_t count = PR_Read(fd, buffer, NSID_LENGTH - 1);
+    PR_Close(fd);
+    if (count == NSID_LENGTH - 1) {
+      aId.Assign(buffer, NSID_LENGTH - 1);
+      return true;
+    }
+  }
+
+  nsID uuid;
+  if (NS_FAILED(nsID::GenerateUUIDInPlace(uuid))) {
+    return false;
+  }
+  char idString[NSID_LENGTH];
+  uuid.ToProvidedString(idString);
+
+  PRFileDesc* fd =
+      PR_Open(path.get(), PR_WRONLY | PR_CREATE_FILE | PR_TRUNCATE, 0600);
+  if (!fd) {
+    return false;
+  }
+  int32_t written = PR_Write(fd, idString, NSID_LENGTH - 1);
+  if (PR_Close(fd) != PR_SUCCESS || written != NSID_LENGTH - 1) {
+    return false;
+  }
+  aId.Assign(idString, NSID_LENGTH - 1);
+  return true;
+}
+
 /**
  * Gets a hash of the installation directory.
  */
 nsresult nsXREDirProvider::GetInstallHash(nsAString& aPathHash) {
+  nsAutoCString portableId;
+  if (GetPortableInstallId(portableId)) {
+    nsAutoString stringToHash = NS_ConvertUTF8toUTF16(portableId);
+    return HashInstallPath(stringToHash, aPathHash);
+  }
+
   nsAutoString stringToHash;
 
 #ifdef XP_WIN
@@ -1248,6 +1306,80 @@ nsresult nsXREDirProvider::GetSystemExtensionsDirectory(nsIFile** aFile) {
 }
 #endif
 
+// Portable mode: if a marker file named "my_firefox_portable" exists in the
+// application directory (the folder that contains the executable), profile and
+// local data are stored in <app dir>/profile (local data:
+// <app dir>/profile/local) instead of the user's home directory.
+static bool GetPortableDataDir(bool aLocal, nsIFile** aResult) {
+  // Use the directory that contains the executable itself, not GetAppDir()
+  // which may point to a sub-directory such as "browser".
+  nsCOMPtr<nsIFile> binary;
+  if (NS_FAILED(XRE_GetBinaryPath(getter_AddRefs(binary))) || !binary) {
+    return false;
+  }
+  nsCOMPtr<nsIFile> appDir;
+  if (NS_FAILED(binary->GetParent(getter_AddRefs(appDir))) || !appDir) {
+    return false;
+  }
+
+  nsCOMPtr<nsIFile> marker;
+  if (NS_FAILED(appDir->Clone(getter_AddRefs(marker))) ||
+      NS_FAILED(marker->AppendNative("my_firefox_portable"_ns))) {
+    return false;
+  }
+  bool exists = false;
+  if (NS_FAILED(marker->Exists(&exists)) || !exists) {
+    return false;
+  }
+
+  nsCOMPtr<nsIFile> dir;
+  if (NS_FAILED(appDir->Clone(getter_AddRefs(dir))) ||
+      NS_FAILED(dir->AppendNative("profile"_ns))) {
+    return false;
+  }
+  // EnsureDirectoryExists() is not recursive, so create the parent first.
+  nsresult rv = dir->Create(nsIFile::DIRECTORY_TYPE, 0700);
+  if (NS_FAILED(rv) && rv != NS_ERROR_FILE_ALREADY_EXISTS) {
+    return false;
+  }
+  if (aLocal && NS_FAILED(dir->AppendNative("local"_ns))) {
+    return false;
+  }
+
+  dir.forget(aResult);
+  return true;
+}
+
+void nsXREDirProvider::SetupPortableEnvironment() {
+  nsCOMPtr<nsIFile> dir;
+  nsAutoCString path;
+  if (GetPortableDataDir(false, getter_AddRefs(dir))) {
+    if (NS_SUCCEEDED(dir->GetNativePath(path))) {
+      // The crash helper and content processes read MOZ_APP_DATA directly, so
+      // point it at the portable directory before they are started. PR_SetEnv()
+      // does not copy its argument, hence the intentional leak.
+      PR_SetEnv(ToNewCString("MOZ_APP_DATA="_ns + path));
+    }
+
+    // Third-party libraries (Mesa shader cache, fontconfig) keep their caches
+    // under XDG_CACHE_HOME, which would otherwise be ~/.cache.
+    nsCOMPtr<nsIFile> cacheDir;
+    if (NS_SUCCEEDED(dir->Clone(getter_AddRefs(cacheDir))) &&
+        NS_SUCCEEDED(cacheDir->AppendNative("cache"_ns))) {
+      // Errors are ignored: the directory may already exist.
+      (void)cacheDir->Create(nsIFile::DIRECTORY_TYPE, 0700);
+      if (NS_SUCCEEDED(cacheDir->GetNativePath(path))) {
+        PR_SetEnv(ToNewCString("XDG_CACHE_HOME="_ns + path));
+      }
+    }
+  }
+
+  if (GetPortableDataDir(true, getter_AddRefs(dir)) &&
+      NS_SUCCEEDED(dir->GetNativePath(path))) {
+    PR_SetEnv(ToNewCString("MOZ_LOCAL_APP_DATA="_ns + path));
+  }
+}
+
 nsresult nsXREDirProvider::GetUserDataDirectory(nsIFile** aFile, bool aLocal) {
   nsCOMPtr<nsIFile> localDir;
   nsCOMPtr<nsIFile> customDir = mozilla::GetFileFromEnv("MOZ_APP_DATA");
@@ -1266,6 +1398,9 @@ nsresult nsXREDirProvider::GetUserDataDirectory(nsIFile** aFile, bool aLocal) {
     localDir = customLocalDir;
   } else if (!aLocal && customDir) {
     localDir = customDir;
+  } else if (GetPortableDataDir(aLocal, getter_AddRefs(localDir))) {
+    // Portable mode: profile data lives next to the executable; the profile
+    // path is already fully resolved, so skip AppendProfilePath().
   } else {
     rv = GetUserDataDirectoryHome(getter_AddRefs(localDir), aLocal);
     NS_ENSURE_SUCCESS(rv, rv);

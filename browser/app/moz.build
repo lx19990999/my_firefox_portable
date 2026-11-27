@@ -34,6 +34,11 @@ DIRS += ["distribution"]
 # Neither channel-prefs.js nor firefox.exe want to end up in dist/bin/browser.
 DIST_SUBDIR = ""
 
+if CONFIG["MOZ_PORTABLE_BUILD"]:
+    # Marker that makes the packaged executable keep its profile data in a
+    # "profile" folder next to it (see GetPortableDataDir in nsXREDirProvider).
+    FINAL_TARGET_FILES += ["my_firefox_portable"]
+
 if CONFIG["MOZ_WIDGET_TOOLKIT"] != "cocoa":
     GeneratedFile(
         "channel-prefs.js",

@@ -23,6 +23,18 @@ with only_when(target_has_linux_kernel & compile_environment):
     set_config("MOZ_NO_PIE_COMPAT", depends_if("MOZ_NO_PIE_COMPAT")(lambda _: True))
 
 
+# Portable build: ship the "my_firefox_portable" marker so the packaged
+# executable keeps profile data in a "profile" folder next to it.
+option(
+    "--enable-portable-build",
+    help="Ship a portable package that stores profile data next to the executable",
+)
+
+set_config(
+    "MOZ_PORTABLE_BUILD",
+    depends_if("--enable-portable-build")(lambda _: True),
+)
+
 @depends(target, update_channel, have_64_bit, moz_debug, moz_automation)
 @imports(_from="os", _import="environ")
 def requires_stub_installer(
@@ -150,6 +162,7 @@ set_config("NSIS_INSTALLER_DEFINES", nsis_installer_defines)
     mac_bundle_name,
     moz_pkg_binpath,
     moz_pkg_respath,
+    "--enable-portable-build",
 )
 @imports(_from="mozbuild.packaging", _import="quote_defines")
 @imports(_from="os.path", _import="basename")
@@ -185,6 +198,7 @@ def package_manifest_defines(
     mac_bundle_name,
     binpath,
     respath,
+    portable_build,
 ):
     defines = [
         f"-DMOZ_APP_NAME={app_name}",
@@ -238,6 +252,8 @@ def package_manifest_defines(
         defines.append(
             f"-DMSVC_CXX_RUNTIME_ATOMIC_WAIT_DLL={msvc_cxx_runtime_atomic_wait_dll}"
         )
+    if portable_build:
+        defines.append("-DMOZ_PORTABLE_BUILD=1")
     return quote_defines(defines)
 
 

@@ -1,0 +1,124 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#titlebar,
+#tabbrowser-tabs {
+  --tab-min-height: 24px !important;
+}
+/* 非固定标签最小宽度，数值可自行调小如 20px */
+.tabbrowser-tab:not([pinned]) {
+    min-width: 20px !important;
+}
+/* 非选中/非固定标签：默认隐藏关闭按钮 */
+.tabbrowser-tab:not([selected]):not([pinned]) .tab-close-button {
+    display: none !important;
+}
+
+/* 缩小标签内容内边距让文字更靠左 */
+.tabbrowser-tab:not([pinned]) .tab-content {
+    padding-inline: 4px !important;
+}
+.titlebar-spacer[type="pre-tabs"] {
+  width: 5px !important; /* Original: 40px */
+}
+.titlebar-spacer[type="post-tabs"] {
+  width: 25px !important; /* Original: 40px */
+}
+#PersonalToolbar,
+#PersonalToolbar menuitem,
+#PersonalToolbar menu {
+  font-size: 8.5pt !important; /* 9pt为默认大小 */
+}
+/* Firefox 89 版本的书签行间距过大 可自行设置间距 */
+:root {
+  --menu-padding: 0.01em;
+}
+:root[uidensity="compact"] {
+  --menu-padding: 0.01em;
+}
+:root[uidensity="touch"] {
+  --menu-padding: 0.01em;
+}
+
+/* Bookmark and context menu spacing */
+menupopup > menuitem, menupopup > menu {padding-block: 0px !important;}
+
+/* Options menu spacing */
+:root {--arrowpanel-menuitem-padding: 0px 0px !important;}
+
+/* ========== 仅修改标签页高度（追加内容） ========== */
+
+/* 全局高度变量 */
+:root {
+    --my-tab-height: 32px !important;   /* ← 改这里即可调整高度 */
+}
+
+/* 应用到标签栏容器 */
+#tabbrowser-tabs,
+#tabbrowser-tabs > #tabbrowser-arrowscrollbox {
+  min-height: var(--my-tab-height) !important;
+  max-height: var(--my-tab-height) !important;
+}
+
+/* 应用到每个标签页 */
+.tabbrowser-tab {
+  min-height: var(--my-tab-height) !important;
+  max-height: var(--my-tab-height) !important;
+}
+
+/* 标签内容区域高度 & 垂直居中 */
+.tabbrowser-tab .tab-content {
+  height: var(--my-tab-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* 标签背景紧贴上下边缘 */
+.tabbrowser-tab .tab-background {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* ========== 彻底隐藏标签页关闭按钮 ========== */
+
+/* 隐藏所有非固定标签的关闭按钮 */
+.tabbrowser-tab:not([pinned]) .tab-close-button {
+  display: none !important;
+}
+
+/* 防止 Firefox 为关闭按钮预留占位空间 */
+.tabbrowser-tab:not([pinned]) .tab-content {
+  padding-inline-end: 4px !important;
+}
+
+/* 防止某些主题/版本中残留交互区域 */
+.tabbrowser-tab:not([pinned]) .tab-close-button * {
+  display: none !important;
+}
+
+/* ========== 只保留 favicon，隐藏标签文字 ========== */
+
+/* 隐藏非固定标签的文字 */
+.tabbrowser-tab:not([pinned]) .tab-label-container {
+  display: none !important;
+}
+
+/* 防止文字区域占位，进一步压缩宽度 */
+.tabbrowser-tab:not([pinned]) .tab-content {
+  padding-inline: 4px !important;
+}
+
+/* 确保 favicon 居中且不被裁剪 */
+.tabbrowser-tab:not([pinned]) .tab-icon-image {
+  display: -moz-box !important;
+  margin: 0 auto !important;
+}
+
+/* 防止某些主题对图标的额外约束 */
+.tabbrowser-tab:not([pinned]) .tab-icon-stack {
+  min-width: 16px !important;
+  width: 16px !important;
+}

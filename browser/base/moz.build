@@ -84,6 +84,9 @@ PERFTESTS_MANIFESTS += ["content/test/perftest.toml"]
 DEFINES["MOZ_APP_VERSION"] = CONFIG["MOZ_APP_VERSION"]
 DEFINES["MOZ_APP_VERSION_DISPLAY"] = CONFIG["MOZ_APP_VERSION_DISPLAY"]
 
+if CONFIG["MOZ_PORTABLE_BUILD"]:
+    DEFINES["MOZ_PORTABLE_BUILD"] = True
+
 # Firefox's about:license: the shared page plus the Mozilla binaries notice.
 # jar.mn overrides chrome://global/content/license.html with this copy.
 GENERATED_FILES += ["license.html"]
