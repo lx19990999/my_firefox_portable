@@ -873,13 +873,10 @@ static bool GetPortableInstallId(nsACString& aId) {
     return false;
   }
 
-  nsAutoCString path;
-  if (NS_FAILED(file->GetNativePath(path))) {
-    return false;
-  }
-
+  // Open through nsIFile: GetNativePath() does not exist on Windows.
   char buffer[NSID_LENGTH];
-  if (PRFileDesc* fd = PR_Open(path.get(), PR_RDONLY, 0)) {
+  PRFileDesc* fd = nullptr;
+  if (NS_SUCCEEDED(file->OpenNSPRFileDesc(PR_RDONLY, 0, &fd)) && fd) {
     int32_t count = PR_Read(fd, buffer, NSID_LENGTH - 1);
     PR_Close(fd);
     if (count == NSID_LENGTH - 1) {
@@ -895,9 +892,10 @@ static bool GetPortableInstallId(nsACString& aId) {
   char idString[NSID_LENGTH];
   uuid.ToProvidedString(idString);
 
-  PRFileDesc* fd =
-      PR_Open(path.get(), PR_WRONLY | PR_CREATE_FILE | PR_TRUNCATE, 0600);
-  if (!fd) {
+  fd = nullptr;
+  if (NS_FAILED(file->OpenNSPRFileDesc(PR_WRONLY | PR_CREATE_FILE | PR_TRUNCATE,
+                                       0600, &fd)) ||
+      !fd) {
     return false;
   }
   int32_t written = PR_Write(fd, idString, NSID_LENGTH - 1);
@@ -1350,6 +1348,27 @@ static bool GetPortableDataDir(bool aLocal, nsIFile** aResult) {
   return true;
 }
 
+#ifdef XP_WIN
+// On Windows the environment is read with GetEnvironmentVariableW() (see
+// GetFileFromEnv), so set the wide variable; this also keeps non-ASCII paths
+// intact. Child processes inherit it.
+static void SetPortableEnvVar(const wchar_t* aName, nsIFile* aDir) {
+  nsAutoString path;
+  if (NS_SUCCEEDED(aDir->GetPath(path))) {
+    ::SetEnvironmentVariableW(aName, path.get());
+  }
+}
+
+void nsXREDirProvider::SetupPortableEnvironment() {
+  nsCOMPtr<nsIFile> dir;
+  if (GetPortableDataDir(false, getter_AddRefs(dir))) {
+    SetPortableEnvVar(L"MOZ_APP_DATA", dir);
+  }
+  if (GetPortableDataDir(true, getter_AddRefs(dir))) {
+    SetPortableEnvVar(L"MOZ_LOCAL_APP_DATA", dir);
+  }
+}
+#else
 void nsXREDirProvider::SetupPortableEnvironment() {
   nsCOMPtr<nsIFile> dir;
   nsAutoCString path;
@@ -1379,6 +1398,7 @@ void nsXREDirProvider::SetupPortableEnvironment() {
     PR_SetEnv(ToNewCString("MOZ_LOCAL_APP_DATA="_ns + path));
   }
 }
+#endif  // XP_WIN
 
 nsresult nsXREDirProvider::GetUserDataDirectory(nsIFile** aFile, bool aLocal) {
   nsCOMPtr<nsIFile> localDir;

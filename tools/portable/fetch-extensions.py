@@ -34,6 +34,10 @@ ROOT = HERE.parents[1]
 DIST = ROOT / "browser" / "app" / "distribution"
 EXTENSIONS_DIR = DIST / "extensions"
 MOZBUILD = DIST / "portable-extensions.mozbuild"
+# Read by the enterprise policy engine from the distribution directory. It
+# grants every preinstalled extension private browsing access on each startup,
+# so it also applies to fresh profiles and to profiles created earlier.
+POLICIES = DIST / "policies.json"
 LIST = HERE / "extensions.txt"
 AMO_API = "https://addons.mozilla.org/api/v5/addons/addon/{}/"
 
@@ -84,6 +88,14 @@ def write_mozbuild(addon_ids):
     MOZBUILD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def write_policies(addon_ids):
+    settings = {addon_id: {"private_browsing": True} for addon_id in sorted(addon_ids)}
+    POLICIES.write_text(
+        json.dumps({"policies": {"ExtensionSettings": settings}}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -106,6 +118,7 @@ def main():
         addon_id for addon_id, manual in entries if fetch(addon_id, manual, profile_dir)
     ]
     write_mozbuild(present)
+    write_policies(present)
 
     print(f"{len(present)}/{len(entries)} extensions ready in {EXTENSIONS_DIR}")
     return 0 if len(present) == len(entries) else 1

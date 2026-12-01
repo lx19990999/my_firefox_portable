@@ -437,3 +437,4 @@ CLAUDE.local.md
 mfbt/zmij/test/output
 /browser/app/distribution/extensions/
 /browser/app/distribution/portable-extensions.mozbuild
+/browser/app/distribution/policies.json
